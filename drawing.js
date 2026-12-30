@@ -644,7 +644,11 @@ drawCanvas.addEventListener("pointerdown", (e) => {
   if (!dispW || !dispH) return;
 
   activePointerId = e.pointerId;
-  drawCanvas.setPointerCapture(e.pointerId);
+  try {
+    drawCanvas.setPointerCapture(e.pointerId);
+  } catch (_) {
+    // Ignore if pointer capture is unavailable
+  }
 
   const pt = getLocalPoint(e);
   lastX = pt.x;
@@ -780,8 +784,8 @@ function finishStroke(e) {
   updateUndoButton();
 }
 
-drawCanvas.addEventListener("pointerup", finishStroke);
-drawCanvas.addEventListener("pointercancel", finishStroke);
+window.addEventListener("pointerup", finishStroke);
+window.addEventListener("pointercancel", finishStroke);
 
 const resizeObserver = new ResizeObserver(resizeCanvases);
 resizeObserver.observe(drawCanvas);

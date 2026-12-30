@@ -134,7 +134,8 @@ function buildFaceTriangleIndices() {
 const renderer = new THREE.WebGLRenderer({
   canvas: overlayEl,
   alpha: true,
-  antialias: true,
+  antialias: false,
+  powerPreference: "default",
   premultipliedAlpha: false,
   preserveDrawingBuffer: true,
 });
@@ -238,16 +239,24 @@ function syncDrawingUVs() {
   }
 }
 
+let lastOverlayW = 0;
+let lastOverlayH = 0;
+let lastOverlayDpr = 0;
+let hadVisibleFaces = false;
+
 function syncRendererSize() {
   const dispW = webcamEl.clientWidth;
   const dispH = webcamEl.clientHeight;
   if (!dispW || !dispH) return null;
 
-  const dpr = window.devicePixelRatio || 1;
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(dispW, dispH, false);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  if (dispW !== lastOverlayW || dispH !== lastOverlayH || dpr !== lastOverlayDpr) {
+    lastOverlayW = dispW;
+    lastOverlayH = dispH;
+    lastOverlayDpr = dpr;
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(dispW, dispH, false);
 
-  if (camera.right !== dispW || camera.bottom !== dispH) {
     camera.left = 0;
     camera.right = dispW;
     camera.top = 0;
@@ -381,8 +390,12 @@ function processVideoFrame(now) {
   ) {
     lastVideoTime = webcamEl.currentTime;
     const result = faceLandmarker.detectForVideo(webcamEl, now);
+    const hasFaces = Boolean(result.faceLandmarks && result.faceLandmarks.length > 0);
     updateFaceMeshes(result.faceLandmarks, size.dispW, size.dispH, dt);
-    renderer.render(scene, camera);
+    if (hasFaces || hadVisibleFaces) {
+      renderer.render(scene, camera);
+    }
+    hadVisibleFaces = hasFaces;
   }
 }
 

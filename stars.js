@@ -28,6 +28,13 @@
   let pointerY = -9999;
   let pointerActive = false;
   let grabbedStar = null;
+  let rafId = null;
+
+  function ensureTick() {
+    if (rafId === null && (activeStars.size > 0 || popParticles.length > 0)) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
 
   function cellIndex(x, y) {
     const cx = Math.max(0, Math.min(cols - 1, Math.floor(x / CELL_SIZE)));
@@ -228,6 +235,7 @@
     grabbedStar.el.setAttribute("opacity", "1");
     activeStars.add(grabbedStar);
     document.body.classList.add("is-dragging-star");
+    ensureTick();
   });
 
   window.addEventListener("pointermove", (e) => {
@@ -236,11 +244,18 @@
     pointerActive = true;
     if (!grabbedStar) {
       activateNearbyStars();
+      ensureTick();
     }
   });
 
-  window.addEventListener("pointerup", releaseGrabbedStar);
-  window.addEventListener("pointercancel", releaseGrabbedStar);
+  window.addEventListener("pointerup", () => {
+    releaseGrabbedStar();
+    ensureTick();
+  });
+  window.addEventListener("pointercancel", () => {
+    releaseGrabbedStar();
+    ensureTick();
+  });
 
   document.addEventListener("mouseleave", () => {
     pointerActive = false;
@@ -269,6 +284,7 @@
   });
 
   function tick(now) {
+    rafId = null;
     if (pointerActive && !grabbedStar) {
       activateNearbyStars();
     }
@@ -399,9 +415,10 @@
       }
     }
 
-    requestAnimationFrame(tick);
+    if (activeStars.size > 0 || popParticles.length > 0) {
+      rafId = requestAnimationFrame(tick);
+    }
   }
 
   initStars();
-  requestAnimationFrame(tick);
 })();

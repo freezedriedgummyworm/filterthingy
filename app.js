@@ -16,6 +16,8 @@ const overlayEl = document.getElementById("landmark-overlay");
 const drawingCanvas = document.getElementById("drawing-area");
 const undoBtn = document.getElementById("undo-btn");
 const clearBtn = document.getElementById("clear-btn");
+const fillAllBtn = document.getElementById("fill-all-btn");
+const wireframeBtn = document.getElementById("wireframe-btn");
 
 const MAX_FACES = 4;
 const VERTEX_COUNT = 468;
@@ -102,7 +104,11 @@ function buildOuterEdgeAlphas() {
   alphas.fill(1.0);
 
   for (const idx of ovalSet) {
-    alphas[idx] = 0.25;
+    alphas[idx] = 0.0;
+  }
+
+  for (const idx of INNER_MOUTH_INDICES) {
+    alphas[idx] = 0.0;
   }
 
   return alphas;
@@ -176,7 +182,8 @@ const faceMaterial = new THREE.ShaderMaterial({
     varying float vAlpha;
     void main() {
       vec4 tex = texture2D(uMap, vUv);
-      gl_FragColor = vec4(tex.rgb, tex.a * vAlpha * uOpacity);
+      float edgeAlpha = smoothstep(0.0, 0.22, vAlpha);
+      gl_FragColor = vec4(tex.rgb, tex.a * edgeAlpha * uOpacity);
     }
   `,
 });
@@ -414,6 +421,17 @@ drawingCanvas.addEventListener("pointermove", (e) => {
 drawingCanvas.addEventListener("pointerup", markTextureDirty);
 undoBtn.addEventListener("click", markTextureDirty);
 clearBtn.addEventListener("click", markTextureDirty);
+fillAllBtn.addEventListener("click", markTextureDirty);
+
+wireframeBtn.addEventListener("click", () => {
+  const next = !faceMaterial.wireframe;
+  faceMaterial.wireframe = next;
+  wireframeBtn.classList.toggle("is-active", next);
+  wireframeBtn.setAttribute("aria-pressed", String(next));
+  if (detectLoopRunning) {
+    renderer.render(scene, camera);
+  }
+});
 
 async function startCamera() {
   clearError();

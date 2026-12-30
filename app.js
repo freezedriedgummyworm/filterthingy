@@ -415,13 +415,22 @@ function scheduleNextVideoFrame() {
   }
 }
 
-// Mark texture dirty on live drawing interactions and re-render immediately
+// Mark texture dirty on live drawing interactions and re-render on next animation frame
+// (after drawing.js has finished updating drawingCanvas)
+let renderScheduled = false;
+
 function markTextureDirty() {
   textureDirty = true;
-  if (detectLoopRunning && drawingCanvas.width > 0 && drawingCanvas.height > 0) {
-    drawingTexture.needsUpdate = true;
-    textureDirty = false;
-    renderer.render(scene, camera);
+  if (!renderScheduled && detectLoopRunning) {
+    renderScheduled = true;
+    requestAnimationFrame(() => {
+      renderScheduled = false;
+      if (textureDirty && drawingCanvas.width > 0 && drawingCanvas.height > 0) {
+        drawingTexture.needsUpdate = true;
+        textureDirty = false;
+        renderer.render(scene, camera);
+      }
+    });
   }
 }
 

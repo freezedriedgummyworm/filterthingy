@@ -16,8 +16,6 @@ const overlayEl = document.getElementById("landmark-overlay");
 const drawingCanvas = document.getElementById("drawing-area");
 const undoBtn = document.getElementById("undo-btn");
 const clearBtn = document.getElementById("clear-btn");
-const fillAllBtn = document.getElementById("fill-all-btn");
-const wireframeBtn = document.getElementById("wireframe-btn");
 
 const MAX_FACES = 4;
 const VERTEX_COUNT = 468;
@@ -421,17 +419,6 @@ drawingCanvas.addEventListener("pointermove", (e) => {
 drawingCanvas.addEventListener("pointerup", markTextureDirty);
 undoBtn.addEventListener("click", markTextureDirty);
 clearBtn.addEventListener("click", markTextureDirty);
-fillAllBtn.addEventListener("click", markTextureDirty);
-
-wireframeBtn.addEventListener("click", () => {
-  const next = !faceMaterial.wireframe;
-  faceMaterial.wireframe = next;
-  wireframeBtn.classList.toggle("is-active", next);
-  wireframeBtn.setAttribute("aria-pressed", String(next));
-  if (detectLoopRunning) {
-    renderer.render(scene, camera);
-  }
-});
 
 async function startCamera() {
   clearError();

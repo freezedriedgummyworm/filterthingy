@@ -16,7 +16,6 @@ const brushSizeInput = document.getElementById("brush-size");
 const brushSizeValue = document.getElementById("brush-size-value");
 const undoBtn = document.getElementById("undo-btn");
 const clearBtn = document.getElementById("clear-btn");
-const fillAllBtn = document.getElementById("fill-all-btn");
 
 const STAMP_BRUSHES = new Set([
   "star",
@@ -364,15 +363,6 @@ function drawNeonSegment(ctx, x1, y1, x2, y2, size, color) {
 }
 
 function renderStroke(stroke, dispW, dispH) {
-  if (stroke.tool === "fill") {
-    drawCtx.save();
-    drawCtx.globalCompositeOperation = "source-over";
-    drawCtx.fillStyle = stroke.color;
-    drawCtx.fillRect(0, 0, dispW, dispH);
-    drawCtx.restore();
-    return;
-  }
-
   const pts = stroke.points;
   if (stroke.tool === "eraser" || stroke.brush === "pen" || stroke.brush === "marker") {
     if (pts.length === 0) return;
@@ -641,15 +631,6 @@ undoBtn.addEventListener("click", () => {
 clearBtn.addEventListener("click", () => {
   if (strokes.length === 0) return;
   clearUndoSnapshots.push(strokes.splice(0, strokes.length));
-  redrawAllStrokes();
-  updateUndoButton();
-});
-
-fillAllBtn.addEventListener("click", () => {
-  strokes.push({
-    tool: "fill",
-    color: activeColor,
-  });
   redrawAllStrokes();
   updateUndoButton();
 });

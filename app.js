@@ -420,6 +420,24 @@ drawingCanvas.addEventListener("pointerup", markTextureDirty);
 undoBtn.addEventListener("click", markTextureDirty);
 clearBtn.addEventListener("click", markTextureDirty);
 
+async function tryMobileLandscapeFullscreen() {
+  if (!window.matchMedia("(pointer: coarse)").matches) return;
+  try {
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch (_) {
+    // Ignore unsupported or denied fullscreen
+  }
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock("landscape");
+    }
+  } catch (_) {
+    // Ignore unsupported or denied orientation lock
+  }
+}
+
 async function startCamera() {
   clearError();
 
@@ -428,6 +446,7 @@ async function startCamera() {
     return;
   }
 
+  tryMobileLandscapeFullscreen();
   startCameraBtn.disabled = true;
 
   try {
@@ -449,4 +468,13 @@ async function startCamera() {
 }
 
 startCameraBtn.addEventListener("click", startCamera);
+window.addEventListener("orientationchange", () => {
+  setTimeout(() => {
+    syncRendererSize();
+    syncDrawingUVs();
+    if (detectLoopRunning) {
+      renderer.render(scene, camera);
+    }
+  }, 120);
+});
 initFaceLandmarker();

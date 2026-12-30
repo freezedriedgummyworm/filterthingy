@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>filterthingy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -150,6 +150,14 @@
         <canvas id="drawing-area" class="drawing-area"></canvas>
       </section>
     </main>
+  </div>
+
+  <div id="rotate-overlay" class="rotate-overlay" aria-live="polite">
+    <svg class="rotate-overlay__icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="7" y="2.5" width="10" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <line x1="10.5" y1="18.5" x2="13.5" y2="18.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+    <p class="rotate-overlay__text">Turn your phone sideways</p>
   </div>
 
   <div id="photo-modal" class="photo-modal" role="dialog" aria-modal="true" aria-label="Photo preview" hidden>

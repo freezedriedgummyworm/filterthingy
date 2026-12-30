@@ -785,4 +785,7 @@ drawCanvas.addEventListener("pointercancel", finishStroke);
 
 const resizeObserver = new ResizeObserver(resizeCanvases);
 resizeObserver.observe(drawCanvas);
+window.addEventListener("orientationchange", () => {
+  setTimeout(resizeCanvases, 120);
+});
 resizeCanvases();
